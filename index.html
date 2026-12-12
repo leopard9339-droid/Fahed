@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>حاسبة أيام العمل والراتب</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { background: #f1f5f9; margin: 0; padding: 12px; color: #0f172a; }
+    .app { max-width: 520px; margin: auto; }
+    .header { background: #1d4ed8; color: #fff; padding: 16px; border-radius: 14px; text-align: center; margin-bottom: 12px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card-title { font-weight: bold; font-size: 15px; margin-bottom: 10px; color: #1e3a8a; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: #475569; margin-bottom: 4px; }
+    input { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #f8fafc; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-green { background: #0f766e; color: #fff; }
+    .btn-outline { background: #e2e8f0; color: #1e293b; margin-top: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; text-align: center; }
+    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .stat.full { grid-column: span 2; background: #eff6ff; border-color: #bfdbfe; }
+    .stat span { font-size: 12px; color: #64748b; display: block; }
+    .stat strong { font-size: 18px; color: #0f172a; margin-top: 4px; display: block; }
+    .stat.full strong { font-size: 24px; color: #1d4ed8; }
+    .stat.red strong { color: #dc2626; }
+    .day-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e2e8f0; gap: 8px; }
+    .day-item:last-child { border-bottom: none; }
+    .day-date { font-weight: bold; font-size: 15px; }
+    .day-sub { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .btn-del { width: auto; background: #fee2e2; color: #dc2626; padding: 8px 12px; font-size: 13px; }
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>حاسبة أيام العمل والراتب</h1>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. الشهر وإعدادات الأجر</div>
+      <div class="row">
+        <div>
+          <label>الشهر</label>
+          <input type="month" id="monthPicker" onchange="render()" />
+        </div>
+        <div>
+          <label>قيمة اليومية</label>
+          <input type="number" id="dailyRate" step="0.01" min="0" placeholder="0" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>ساعات العمل اليومية</label>
+          <input type="number" id="baseHours" step="0.5" min="1" value="8" />
+        </div>
+        <div>
+          <label>معامل الإضافي</label>
+          <input type="number" id="otMultiplier" step="0.1" min="0" value="1.5" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">حفظ الأجر والإعدادات</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. ملخص الشهر</div>
+      <div class="stats">
+        <div class="stat">
+          <span>أيام العمل</span>
+          <strong id="stDays">0</strong>
+        </div>
+        <div class="stat">
+          <span>الأجر الأساسي</span>
+          <strong id="stBase">0</strong>
+        </div>
+        <div class="stat">
+          <span>قيمة الإضافي</span>
+          <strong id="stOt">0</strong>
+        </div>
+        <div class="stat red">
+          <span>الخصومات / السلف</span>
+          <strong id="stDed">0</strong>
+        </div>
+        <div class="stat full">
+          <span>صافي الراتب المستحق</span>
+          <strong id="stNet">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. تسجيل يوم عمل</div>
+      <div class="row">
+        <div>
+          <label>التاريخ</label>
+          <input type="date" id="workDate" />
+        </div>
+        <div>
+          <label>ساعات إضافية</label>
+          <input type="number" id="otHours" step="0.5" min="0" value="0" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>خصم أو سلفة</label>
+          <input type="number" id="deduction" step="0.01" min="0" value="0" />
+        </div>
+        <div>
+          <label>ملاحظة (اختياري)</label>
+          <input type="text" id="note" placeholder="مثال: سلفة" />
+        </div>
+      </div>
+      <button class="btn-green" onclick="addDay()">تسجيل / تحديث اليوم</button>
+      <button class="btn-outline" onclick="exportCSV()">تصدير كشف الشهر (Excel / CSV)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">الأيام المسجلة في هذا الشهر</div>
+      <div id="daysList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'work_tracker_mobile_v1';
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          settings: { dailyRate: 0, baseHours: 8, otMultiplier: 1.5 },
+          days: {}
+        };
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    const today = new Date();
+    document.getElementById('monthPicker').value = today.toISOString().slice(0, 7);
+    document.getElementById('workDate').value = today.toISOString().slice(0, 10);
+
+    function saveSettings() {
+      const data = loadData();
+      data.settings.dailyRate = parseFloat(document.getElementById('dailyRate').value) || 0;
+      data.settings.baseHours = parseFloat(document.getElementById('baseHours').value) || 8;
+      const mult = parseFloat(document.getElementById('otMultiplier').value);
+      data.settings.otMultiplier = Number.isNaN(mult) ? 1.5 : mult;
+      saveData(data);
+      render();
+      showToast('تم حفظ الإعدادات');
+    }
+
+    function addDay() {
+      const dateStr = document.getElementById('workDate').value;
+      if (!dateStr) return;
+      const data = loadData();
+      data.days[dateStr] = {
+        otHours: parseFloat(document.getElementById('otHours').value) || 0,
+        deduction: parseFloat(document.getElementById('deduction').value) || 0,
+        note: document.getElementById('note').value.trim()
+      };
+      saveData(data);
+      document.getElementById('otHours').value = '0';
+      document.getElementById('deduction').value = '0';
+      document.getElementById('note').value = '';
+      render();
+      showToast('تم تسجيل اليوم بنجاح');
+    }
+
+    function deleteDay(dateStr) {
+      const data = loadData();
+      delete data.days[dateStr];
+      saveData(data);
+      render();
+      showToast('تم حذف اليوم');
+    }
+
+    function calcDay(settings, item) {
+      const hourly = settings.baseHours > 0 ? (settings.dailyRate / settings.baseHours) : 0;
+      const otPay = hourly * (item.otHours || 0) * (settings.otMultiplier || 0);
+      const net = settings.dailyRate + otPay - (item.deduction || 0);
+      return { otPay, net };
+    }
+
+    function render() {
+      const data = loadData();
+      const s = data.settings;
+      document.getElementById('dailyRate').value = s.dailyRate;
+      document.getElementById('baseHours').value = s.baseHours;
+      document.getElementById('otMultiplier').value = s.otMultiplier;
+
+      const month = document.getElementById('monthPicker').value;
+      const dates = Object.keys(data.days)
+        .filter(d => d.startsWith(month + '-'))
+        .sort()
+        .reverse();
+
+      let totalBase = 0, totalOt = 0, totalDed = 0, totalNet = 0;
+      const list = document.getElementById('daysList');
+      list.innerHTML = '';
+
+      if (dates.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">لا توجد أيام مسجلة لهذا الشهر</div>';
+      }
+
+      dates.forEach(d => {
+        const item = data.days[d];
+        const { otPay, net } = calcDay(s, item);
+        totalBase += s.dailyRate;
+        totalOt += otPay;
+        totalDed += (item.deduction || 0);
+        totalNet += net;
+
+        const div = document.createElement('div');
+        div.className = 'day-item';
+        div.innerHTML = `
+          <div>
+            <div class="day-date">${d} — الصافي: ${fmt(net)}</div>
+            <div class="day-sub">
+              إضافي: ${item.otHours} س (${fmt(otPay)}) | خصم/سلفة: ${fmt(item.deduction)}
+              ${item.note ? '<br>ملاحظة: ' + item.note : ''}
+            </div>
+          </div>
+          <button class="btn-del" onclick="deleteDay('${d}')">حذف</button>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById('stDays').innerText = dates.length;
+      document.getElementById('stBase').innerText = fmt(totalBase);
+      document.getElementById('stOt').innerText = fmt(totalOt);
+      document.getElementById('stDed').innerText = fmt(totalDed);
+      document.getElementById('stNet').innerText = fmt(totalNet);
+    }
+
+    function exportCSV() {
+      const data = loadData();
+      const s = data.settings;
+      const month = document.getElementById('monthPicker').value;
+      const dates = Object.keys(data.days).filter(d => d.startsWith(month + '-')).sort();
+      let csv = '\uFEFFالتاريخ,الأجرة الأساسية,ساعات إضافية,قيمة الإضافي,الخصم/السلفة,صافي اليوم,ملاحظة\n';
+      dates.forEach(d => {
+        const item = data.days[d];
+        const { otPay, net } = calcDay(s, item);
+        csv += `${d},${s.dailyRate},${item.otHours},${otPay.toFixed(2)},${item.deduction},${net.toFixed(2)},"${(item.note || '').replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `salary-${month}.csv`;
+      a.click();
+    }
+
+    render();
+  </script>
+</body>
+</html>
