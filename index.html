@@ -59,6 +59,31 @@
       opacity: 0.92;
     }
 
+    .toast {
+      display: none;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .toast.success {
+      background: #14532d;
+    }
+
+    .toast.error {
+      background: #7f1d1d;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -105,7 +130,7 @@
       margin-bottom: 4px;
     }
 
-    input, select {
+    input {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -115,7 +140,7 @@
       color: var(--text);
     }
 
-    input:focus, select:focus {
+    input:focus {
       outline: 2px solid #93c5fd;
       border-color: var(--primary);
     }
@@ -134,11 +159,10 @@
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
-      transition: transform 0.05s ease, opacity 0.15s ease;
     }
 
     button:active {
-      transform: scale(0.98);
+      opacity: 0.85;
     }
 
     .btn-primary {
@@ -211,215 +235,4 @@
       margin-top: 10px;
     }
 
-    .weekday-label {
-      text-align: center;
-      font-size: 11px;
-      font-weight: bold;
-      color: var(--muted);
-      padding: 4px 0;
-    }
-
-    .day-cell {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 4px;
-      text-align: center;
-      background: #fff;
-      cursor: pointer;
-      min-height: 62px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .day-cell.selected {
-      outline: 2px solid var(--primary);
-      border-color: var(--primary);
-    }
-
-    .day-cell.work {
-      background: var(--success-bg);
-      border-color: #86efac;
-    }
-
-    .day-cell.half {
-      background: var(--warning-bg);
-      border-color: #fcd34d;
-    }
-
-    .day-cell.off {
-      background: var(--danger-bg);
-      border-color: #fca5a5;
-    }
-
-    .day-num {
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .day-tag {
-      font-size: 10px;
-      padding: 2px 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.75);
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .day-adj {
-      font-size: 9px;
-      color: var(--muted);
-    }
-
-    .legend {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-
-    .legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .editor-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed #cbd5e1;
-    }
-
-    .quick-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="header">
-      <h1>حاسبة أيام العمل وجدولة الدوام</h1>
-      <p>جدوِل أيام دوامك، سجّل الإضافي والخصومات لكل يوم، واحسب صافي راتبك تلقائياً</p>
-    </div>
-
-    <!-- إعدادات الراتب والشهر -->
-    <div class="card">
-      <div class="card-title">
-        <span>إعدادات الدوام والراتب</span>
-      </div>
-      <div class="grid-3">
-        <div>
-          <label for="monthInput">الشهر</label>
-          <input type="month" id="monthInput" />
-        </div>
-        <div>
-          <label for="dailyWage">أجرة اليوم الكامل</label>
-          <input type="number" id="dailyWage" min="0" step="0.01" placeholder="مثال: 50" />
-        </div>
-        <div>
-          <label for="overtimeHourRate">أجرة ساعة الإضافي</label>
-          <input type="number" id="overtimeHourRate" min="0" step="0.01" placeholder="مثال: 10" />
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
-        <button class="btn-secondary" id="markWeekdaysBtn">تعيين أيام الأسبوع (الأحد–الخميس) كدوام</button>
-        <button class="btn-outline" id="clearMonthBtn">تصفير الشهر الحالي</button>
-      </div>
-    </div>
-
-    <!-- ملخص الراتب -->
-    <div class="card">
-      <div class="card-title">
-        <span>ملخص الشهر المحدد</span>
-      </div>
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-label">أيام الدوام الفعلية</div>
-          <div class="stat-value" id="effectiveDaysVal">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">أجر الأيام الأساسية</div>
-          <div class="stat-value" id="basePayVal">0.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">إجمالي الإضافي</div>
-          <div class="stat-value" id="overtimeTotalVal" style="color: var(--success);">0.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">إجمالي الخصومات</div>
-          <div class="stat-value" id="deductionsTotalVal" style="color: var(--danger);">0.00</div>
-        </div>
-        <div class="stat-box net-box">
-          <div class="stat-label">صافي الراتب المستحق</div>
-          <div class="stat-value" id="netSalaryVal">0.00</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- جدول أيام الشهر -->
-    <div class="card">
-      <div class="card-title">
-        <span>جدول أيام الشهر (اضغط على أي يوم لتعديله)</span>
-      </div>
-
-      <div class="calendar-grid" id="weekdaysRow">
-        <div class="weekday-label">الأحد</div>
-        <div class="weekday-label">الإثنين</div>
-        <div class="weekday-label">الثلاثاء</div>
-        <div class="weekday-label">الأربعاء</div>
-        <div class="weekday-label">الخميس</div>
-        <div class="weekday-label">الجمعة</div>
-        <div class="weekday-label">السبت</div>
-      </div>
-
-      <div class="calendar-grid" id="calendarGrid"></div>
-
-      <div class="legend">
-        <span><i class="dot" style="background:#86efac;"></i> دوام كامل (1 يوم)</span>
-        <span><i class="dot" style="background:#fcd34d;"></i> نصف يوم (0.5 يوم)</span>
-        <span><i class="dot" style="background:#fca5a5;"></i> إجازة / غياب (0 يوم)</span>
-        <span><i class="dot" style="background:#cbd5e1;"></i> غير محدد</span>
-      </div>
-
-      <!-- تحرير اليوم المحدد -->
-      <div class="editor-box" id="dayEditor">
-        <div class="card-title" style="margin-bottom: 8px;">
-          <span id="selectedDayTitle">اليوم المحدد: —</span>
-        </div>
-
-        <div class="quick-pills">
-          <button type="button" class="btn-success" data-status="work">داومت (يوم كامل)</button>
-          <button type="button" class="btn-secondary" data-status="half">نصف يوم</button>
-          <button type="button" class="btn-danger-soft" data-status="off">إجازة / غياب</button>
-          <button type="button" class="btn-outline" data-status="none">إلغاء التحديد</button>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="dayOvertimeHours">ساعات إضافي لهذا اليوم</label>
-            <input type="number" id="dayOvertimeHours" min="0" step="0.5" placeholder="0" />
-          </div>
-          <div>
-            <label for="dayDeductionAmount">خصم مالي لهذا اليوم</label>
-            
+    .weekday-
